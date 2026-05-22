@@ -1,0 +1,41 @@
+---
+- name: Install and configure fail2ban
+  hosts: '{{ env }}'
+  tasks:
+    - name: Install fail2ban
+      ansible.builtin.dnf:
+        name: fail2ban
+        state: present
+
+    - name: Copy configuration firewalld for fail2ban
+      ansible.builtin.copy:
+        src: files/00-firewalld.local
+        dest: /etc/fail2ban/jail.d/00-firewalld.local
+        mode: '0644'
+        force: true
+
+    - name: Restart and enable firewalld
+      ansible.builtin.systemd:
+        name: firewalld
+        state: restarted
+        enabled: true
+
+    - name: Copy configuration for fail2ban - jail.local
+      ansible.builtin.copy:
+        src: files/jail.local
+        dest: /etc/fail2ban/jail.local
+        mode: '0644'
+        force: true
+
+    - name: Copy sshd jail configuration
+      ansible.builtin.copy:
+        src: files/sshd.local
+        dest: /etc/fail2ban/jail.d/sshd.local
+        mode: '0644'
+        force: true
+
+    - name: Restart and enable fail2ban
+      ansible.builtin.systemd:
+        name: fail2ban
+        state: restarted
+        enabled: true

@@ -1,0 +1,5 @@
+# This configuration will block the remote host forever after 5 failed SSH login attempts. 
+[sshd]
+enabled = true
+bantime = -1
+maxretry = 5
